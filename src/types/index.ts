@@ -5,3 +5,16 @@ export interface User {
   role: UserRole;
 }
 
+export type ContentStatus = 'uploaded' | 'localizing' | 'localized' | 'publishing' | 'published';
+
+export interface ContentItem {
+  id: string;
+  title: string;
+  description: string;
+  fileName: string;
+  fileSize: string;
+  uploadDate: string;
+  status: ContentStatus;
+  thumbnailUrl?: string;
+  targetMarkets?: string[];
+}
