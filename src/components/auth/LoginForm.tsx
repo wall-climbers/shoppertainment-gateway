@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { UserRole } from '../../types'
+import { useAnalytics } from '../../contexts/AnalyticsContext'
 
 interface LoginFormProps {
   onLogin: (email: string, role: UserRole) => void
@@ -9,11 +10,30 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [selectedRole, setSelectedRole] = useState<UserRole>('creator')
+  const { logImpression, logClick, logFormSubmit } = useAnalytics()
+
+  // Track form impression on mount
+  useEffect(() => {
+    logImpression('login-form', 'form', { metadata: { formType: 'login' } })
+  }, [logImpression])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    // Log form submission
+    logFormSubmit('login-form', true, { 
+      formName: 'Login Form',
+      metadata: { role: selectedRole }
+    })
     // In a real app, you would validate credentials here
     onLogin(email, selectedRole)
+  }
+
+  const handleRoleSelect = (role: UserRole) => {
+    logClick(`role-selector-${role}`, 'button', { 
+      elementText: role === 'creator' ? 'Content Creator' : 'MCN Admin',
+      metadata: { previousRole: selectedRole, newRole: role }
+    })
+    setSelectedRole(role)
   }
 
   return (
@@ -55,7 +75,7 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
         <div className="grid grid-cols-2 gap-4">
           <button
             type="button"
-            onClick={() => setSelectedRole('creator')}
+            onClick={() => handleRoleSelect('creator')}
             className={`p-4 rounded-lg border-2 transition-all ${
               selectedRole === 'creator'
                 ? 'border-red-600 bg-red-50 text-red-700'
@@ -68,7 +88,7 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
           
           <button
             type="button"
-            onClick={() => setSelectedRole('mcn')}
+            onClick={() => handleRoleSelect('mcn')}
             className={`p-4 rounded-lg border-2 transition-all ${
               selectedRole === 'mcn'
                 ? 'border-red-600 bg-red-50 text-red-700'
